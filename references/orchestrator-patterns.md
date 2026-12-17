@@ -66,7 +66,7 @@ observado, com o mecanismo que o explica.
 
 ## Contrato de saída que sobrevive a truncamento
 
-Peça o arquivo, não o resumo: `out/<faixa>.json` gravado antes de responder. Com 10 filhos,
+Peça o arquivo, não o resumo: `out/<faixa>.json` gravado antes de responder. Com vários filhos,
 um `summary` rende 5 linhas e serve de confirmação; o payload vem do disco. E o sinal de que
 a faixa está pronta é `json.loads` no arquivo, não o status `completed` — o filho grava e
 continua "running" procurando o que já entregou.

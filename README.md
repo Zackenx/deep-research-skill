@@ -10,7 +10,7 @@ Funciona em qualquer agente que tenha busca web, leitura de páginas e subagente
 nomes das ferramentas são a única coisa que muda (veja
 [Usar em outros agentes](#usar-em-outros-agentes)).
 
-- **Versão:** 1.0.0 · **Idioma do conteúdo:** pt-BR · **Licença:** MIT
+- **Versão:** 1.0.1 · **Idioma do conteúdo:** pt-BR · **Licença:** MIT
 - **Requisitos:** busca web + fetch de página + subagentes. Python 3.10+ só para os
   scripts auxiliares (biblioteca padrão, sem dependências externas).
 
@@ -18,11 +18,13 @@ nomes das ferramentas são a única coisa que muda (veja
 
 ## O que ela faz
 
-- **10 subagentes por pesquisa.** Cada um cobre um ângulo independente — oficial,
-  comunidade, contra-evidência, documentação técnica, dados primários, imprensa,
-  acadêmico, implementação, contexto regional e síntese adversarial. Quem varre não
-  conclui: a conclusão fica com o agente principal, a partir de um retorno filtrado
-  (teto de 8 achados + 2 nuances por filho).
+- **Subagentes em ângulos independentes.** Cada um cobre um ângulo distinto —
+  oficial, comunidade, contra-evidência, documentação técnica, dados primários,
+  imprensa, acadêmico, implementação, contexto regional e síntese adversarial. O
+  número de subagentes é escolha de quem usa a skill; a **recomendação é 10** (o
+  número mais testado e com melhores resultados). Quem varre não conclui: a conclusão
+  fica com o agente principal, a partir de um retorno filtrado (teto de 8 achados + 2
+  nuances por filho).
 - **Ledger de evidência.** Cada sub-pergunta é um "slot" que precisa ser fechado com
   URL e citação. O ledger acusa slot aberto, contradição sem desempate e fato
   coletado que não foi usado.
@@ -42,8 +44,8 @@ nomes das ferramentas são a única coisa que muda (veja
 1. **Decomponha** — transforma o pedido em sub-perguntas que viram slots do ledger.
 2. **Escolha as camadas de fonte** — oficial, comunidade, técnica, dados primários,
    contra-evidência.
-3. **Delegue a varredura** — 10 subagentes, cada um com ângulo, contrato de retorno e
-   teto de leitura.
+3. **Delegue a varredura** — subagentes (recomendado: 10), cada um com ângulo,
+   contrato de retorno e teto de leitura.
 4. **Faça o balanço de lacuna** — `open` e `budget` mostram o que falta; rodada 2 só
    nas lacunas, com vocabulário novo.
 5. **Sintetize e audite** — relatório no formato fixo; `research_ledger.py audit`
@@ -106,9 +108,9 @@ procedimento. Só os **nomes das ferramentas** mudam:
   `SKILL.md` + `references/` + `scripts/` é o mesmo de Agent Skills.
 - **Codex / Cursor / demais:** aponte o `AGENTS.md` (ou a regra do projeto) para este
   `SKILL.md`, ou anexe o `SKILL.md` como instrução do sistema.
-- **Sem subagentes?** Divida os 10 ângulos em 10 chamadas separadas (sequenciais ou em
-  paralelo pela API) e junte os retornos — o resto do procedimento não muda. Ajuste
-  também "10 subagentes" para o limite do seu ambiente.
+- **Sem subagentes?** Divida os ângulos em chamadas separadas (sequenciais ou em
+  paralelo pela API) e junte os retornos — o resto do procedimento não muda. O número
+  de subagentes/chamadas é escolha de quem usa a skill (recomendado: 10).
 - O texto é em pt-BR. Agentes que operam em outro idioma continuam entendendo; o
   relatório sai no idioma que for pedido.
 
@@ -152,7 +154,7 @@ Nenhuma é obrigatória — o túnel é opcional e a skill funciona só com busc
 |---|---|
 | `anti-bot-layer-identification.md` | Identificar a camada anti-bot (borda, widget, detecção passiva, gate do site) antes de decidir o que fazer. |
 | `ledger-cli-edge-cases.md` | Casos de borda do CLI do ledger: quoting, notas longas, numeração de slots, erro que já gravou. |
-| `multi-angle-consolidation.md` | Consolidar os 10 retornos em um entregável ranqueado e conferir procedência por campo. |
+| `multi-angle-consolidation.md` | Consolidar os retornos em um entregável ranqueado e conferir procedência por campo. |
 | `orchestrator-patterns.md` | Padrões de orquestrador: o que copiar e o que ignorar. |
 | `research-benchmarks.md` | Como medir um orquestrador de pesquisa (filhos, aproveitamento, benchmarks abertos). |
 

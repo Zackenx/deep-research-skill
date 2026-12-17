@@ -9,7 +9,7 @@ statement of what **could not** be confirmed.
 Works with any agent that has web search, page fetching and subagents — only the tool
 names change (see [Using with other agents](#using-with-other-agents)).
 
-- **Version:** 1.0.0 · **Content language:** Brazilian Portuguese (pt-BR) · **License:** MIT
+- **Version:** 1.0.1 · **Content language:** Brazilian Portuguese (pt-BR) · **License:** MIT
 - **Requirements:** web search + page fetch + subagents. Python 3.10+ only for the
   helper scripts (standard library, no external dependencies).
 
@@ -17,10 +17,12 @@ names change (see [Using with other agents](#using-with-other-agents)).
 
 ## What it does
 
-- **10 subagents per research.** Each covers an independent angle — official,
+- **Subagents on independent angles.** Each covers a distinct angle — official,
   community, counter-evidence, technical documentation, primary data, press, academic,
-  implementation, regional context and adversarial synthesis. Subagents gather; the
-  main agent concludes from a filtered return (cap of 8 findings + 2 nuances per child).
+  implementation, regional context and adversarial synthesis. How many subagents to
+  use is up to whoever runs the skill; **the recommended number is 10** (the
+  most-tested, best-results setting). Subagents gather; the main agent concludes from
+  a filtered return (cap of 8 findings + 2 nuances per child).
 - **Evidence ledger.** Every sub-question is a "slot" that must be closed with a URL
   and a quote. The ledger flags open slots, unresolved contradictions and
   collected-but-unused facts.
@@ -39,8 +41,8 @@ names change (see [Using with other agents](#using-with-other-agents)).
 1. **Decompose** — turn the request into sub-questions that become ledger slots.
 2. **Pick the source layers** — official, community, technical, primary data,
    counter-evidence.
-3. **Delegate the sweep** — 10 subagents, each with an angle, a return contract and a
-   read cap.
+3. **Delegate the sweep** — subagents (recommended: 10), each with an angle, a return
+   contract and a read cap.
 4. **Check the gap** — `open` and `budget` show what is missing; round 2 targets only
    the gaps, with new vocabulary.
 5. **Synthesize and audit** — report in the fixed format; `research_ledger.py audit`
@@ -103,9 +105,9 @@ the **tool names** change:
   `references/` + `scripts/` layout matches Agent Skills.
 - **Codex / Cursor / others:** point `AGENTS.md` (or the project rule) at this
   `SKILL.md`, or attach it as a system instruction.
-- **No subagents?** Split the 10 angles into 10 separate calls (sequential or parallel
-  through the API) and merge the returns — the rest of the procedure is unchanged. Also
-  adjust "10 subagents" to your environment's limit.
+- **No subagents?** Split the angles into separate calls (sequential or parallel
+  through the API) and merge the returns — the rest of the procedure is unchanged. How
+  many subagents/calls to use is up to whoever runs the skill (recommended: 10).
 - The text is in Brazilian Portuguese. Agents operating in other languages still
   understand it; the report comes out in whatever language you ask for.
 
@@ -149,7 +151,7 @@ None is required — the tunnel is optional and the skill works with search + fe
 |---|---|
 | `anti-bot-layer-identification.md` | Identify the anti-bot layer (edge, widget, passive detection, site gate) before deciding what to do. |
 | `ledger-cli-edge-cases.md` | Ledger CLI edge cases: quoting, long notes, slot numbering, errors that already wrote. |
-| `multi-angle-consolidation.md` | Consolidate the 10 returns into one ranked deliverable and check per-field provenance. |
+| `multi-angle-consolidation.md` | Consolidate the returns into one ranked deliverable and check per-field provenance. |
 | `orchestrator-patterns.md` | Orchestrator patterns: what to copy and what to ignore. |
 | `research-benchmarks.md` | How to measure a research orchestrator (children, utilization, open benchmarks). |
 

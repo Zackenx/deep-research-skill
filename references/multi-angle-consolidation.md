@@ -1,13 +1,13 @@
-# Consolidar 10 filhos em um entregável ranqueado
+# Consolidar os retornos em um entregável ranqueado
 
-O pai não escreve o relatório a partir de "o que ficou na cabeça depois de ler 10 retornos".
+O pai não escreve o relatório a partir de "o que ficou na cabeça depois de ler os retornos".
 Ele monta um dataset, confere procedência por campo e só então ranqueia. Os erros abaixo
 são os que sobrevivem a um `audit` verde — todos produzem relatório bonito e bem citado com
 o ranking errado.
 
 ## Cada campo vem do filho cujo ÂNGULO era aquele campo
 
-Com 10 filhos em eixos diferentes, o mesmo campo sai em vários arquivos com procedência
+Com vários filhos em eixos diferentes, o mesmo campo sai em vários arquivos com procedência
 distinta, e o pai tende a consolidar o **primeiro que abre**. O caso clássico é um campo que
 o filho lateral preenche de passagem: o valor "baixo" dele quase sempre significa
 **"não procurei"**, não "não existe".

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-17
+
+- "10 subagentes" deixa de ser regra fixa: o número passa a ser escolha de quem usa a
+  skill, com **recomendação de 10** (o número mais testado e com melhores resultados).
+- READMEs e referências ajustados à mesma redação.
+
 ## 1.0.0 — 2026-12-17
 
 - Primeira publicação da skill `deep-research` (SKILL.md + referências de método + scripts).

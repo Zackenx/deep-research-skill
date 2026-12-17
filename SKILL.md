@@ -1,7 +1,7 @@
 ---
 name: deep-research
 description: "Pesquisa profunda multi-fonte com veredito e fontes."
-version: 1.0.0
+version: 1.0.1
 license: MIT
 platforms: [linux, macos, windows]
 ---
@@ -16,8 +16,10 @@ Não depende de framework pago nem de API de busca proprietária: usa busca web,
 leitura de páginas e subagentes — ferramentas que o agente já tem.
 
 São três níveis de esforço. **Em todos a varredura vai para subagentes** e só a
-síntese fica no pai — quem varre não conclui. São sempre **10 filhos**, distribuídos
-pelos ângulos reais do tema: veja `## Sempre 10 subagentes`.
+síntese fica no pai — quem varre não conclui. Quantos filhos disparar é escolha de
+quem usa a skill (o ambiente e a ferramenta de subagentes mandam); a **recomendação é
+10**, distribuídos pelos ângulos reais do tema — foi o número mais testado e com
+melhores resultados. Veja `### Quantos subagentes (recomendado: 10)`.
 
 ## When to Use
 
@@ -98,14 +100,17 @@ não cobre o SNI pedido: é erro de verificação local, não bloqueio do site.
 slots). Declare o nível em uma linha **antes** de começar. Se quem pediu não
 especificou, use **padrão**.
 
-### Sempre 10 subagentes
+### Quantos subagentes (recomendado: 10)
 
-**Toda pesquisa dispara 10 subagentes** — rápido, padrão e profundo. É o teto da
-config (`max_concurrent_children: 10`) e é o padrão fixo: não se negocia para baixo.
+**O número de subagentes não é regra fixa.** Cada agente que usa a skill decide
+quantos disparar, conforme o tema, o próprio limite de tarefas simultâneas e a
+ferramenta de subagentes disponível. **A recomendação é 10** — foi o número mais
+testado e com melhores resultados: dá ângulos ortogonais suficientes para cobrir o
+tema sem estourar o contexto do pai.
 
-O que varia é **o que cada um faz**, não se ele existe. Com 10 filhos, distribua os
-ângulos do tema e use os excedentes para cobertura suplementar em vez de inventar
-ângulo vazio:
+A tabela abaixo é o cardápio de ângulos para um leque de 10. Se usar menos filhos,
+junte os ângulos que couberem (nunca deixe a contra-evidência de fora, que é o único
+essencial); se usar mais, distribua os ângulos e use os excedentes para refinamento.
 
 | Ordem | Ângulo | Observação |
 |---|---|---|
@@ -120,12 +125,12 @@ O que varia é **o que cada um faz**, não se ele existe. Com 10 filhos, distrib
 | 9 | Contexto regional | restrição, diferença por país/idioma |
 | 10 | Síntese adversarial | "o que contradiz o que os outros 9 trouxeram" |
 
-Se o tema não tiver 10 camadas reais, os filhos excedentes recebem **refinamento dos
-ângulos mais fracos**: repetir a pergunta mais específica, com vocabulário diferente,
-para o mesmo ângulo — nunca inventar camada inexistente. Filho ocioso é desperdício;
-filho com ângulo falso devolve lixo.
+Se o tema não tiver camadas reais para tantos filhos, os excedentes recebem
+**refinamento dos ângulos mais fracos**: repetir a pergunta mais específica, com
+vocabulário diferente, para o mesmo ângulo — nunca inventar camada inexistente.
+Filho ocioso é desperdício; filho com ângulo falso devolve lixo.
 
-**O filtro de retorno é o que torna 10 viável** (teto de volume em
+**O filtro de retorno é o que torna o leque viável** (teto de volume em
 `### Contrato de retorno`).
 
 ### Pare por cobertura, não por esgotamento
@@ -245,8 +250,8 @@ contexto do pai, ele chega no relatório com o julgamento contaminado por 15 sni
 irrelevantes e o começo da pesquisa já saiu da janela. Os filhos comem o ruído; o pai
 recebe extrato e decide.
 
-O que muda entre níveis é **como os 10 filhos se distribuem**, não se delega ou não.
-No **rápido**, os 10 se concentram nos ângulos do núcleo (oficial, comunidade,
+O que muda entre níveis é **como os filhos se distribuem**, não se delega ou não.
+No **rápido**, os filhos se concentram nos ângulos do núcleo (oficial, comunidade,
 contra-evidência) e os restantes refazem a pergunta mais específica com vocabulário
 diferente. Em **padrão** e **profundo**, os ângulos secundários ocupam mais filhos.
 
@@ -257,8 +262,9 @@ filho recebe os slots da camada dele.
 de outro.
 
 **Tema de lista (N itens: 20 entidades, 50 elementos): o ângulo é o item.** Distribua
-`ceil(N/10)` itens por filho — 20 itens viram 2 por filho, 50 viram 5 — e adapte o
-contrato de retorno ao bloco de cada item (5–7 campos, ≤ 90 palavras por bloco).
+os itens em blocos mais ou menos iguais entre os filhos (com 10 filhos, `ceil(N/10)`
+por filho — 20 itens viram 2 por filho, 50 viram 5) e adapte o contrato de retorno ao
+bloco de cada item (5–7 campos, ≤ 90 palavras por bloco).
 
 **Lista: o pai extrai a fonte primária ANTES e manda o filho VERIFICAR, não
 descobrir.** Quando existe uma fonte que já cobre a maior parte dos itens, o pai baixa
@@ -313,15 +319,16 @@ mas classifique lacunas documentais legítimas como avisos visíveis no relatór
 nunca force um valor só para deixar o validador verde.
 
 Os checks transversais vão no `context` do filho que cobre os itens afetados, **nunca
-em um 11º filho**: `max_concurrent_children: 10` é teto do tool, e a 11ª task é
-recusada (`Too many tasks`) sem que o lote suba.
+numa task extra**: se o ambiente tiver teto de tarefas simultâneas (por exemplo,
+`max_concurrent_children: 10`), a task além do teto é recusada (`Too many tasks`) sem
+que o lote suba.
 
 **Teto numérico vai convertido para o `context` do filho.** Se o pedido tem limite em
 outra unidade ou moeda, calcule o valor com a taxa do dia e escreva o número no
 contexto; filho que não sabe o teto devolve tudo como se coubesse e o pai filtra
 depois. A taxa e a data vão declaradas no relatório.
 
-Dez filhos buscando o mesmo termo devolvem dez respostas iguais e custam 10×. Cada
+Vários filhos buscando o mesmo termo devolvem respostas iguais e custam N×. Cada
 ângulo precisa de vocabulário próprio.
 
 **Contra-evidência é o único ângulo nunca opcional** — é o que separa "achei" de
@@ -333,7 +340,7 @@ alerta (página nova, fachada) — diga isso, não ignore.
 Copie este bloco no `context` de cada task, ajustando o ângulo:
 
 ```
-Ângulo: <um dos dez ângulos>
+Ângulo: <um dos ângulos>
 Pergunta: <o que você está tentando descobrir>
 Sub-perguntas: <os slots dessa camada>
 
@@ -359,9 +366,9 @@ Regras de retorno:
 - Só texto de volta; temporários apenas em <scratch>.
 ```
 
-**O teto de 8 é o que permite usar 10 filhos.** Sem ele, 10 filhos × 27 achados = 270
-itens no contexto para usar 12 (15% de aproveitamento medido). Com ele, 10 × 8 = 80 —
-cabe na leitura.
+**O teto de 8 é o que permite usar um leque grande de filhos.** Sem ele, 10 filhos ×
+27 achados = 270 itens no contexto para usar 12 (15% de aproveitamento medido). Com
+ele, 10 × 8 = 80 — cabe na leitura.
 
 **O escape de nuance existe porque o teto rígido distorce.** Se o achado que corrige o
 anterior fica de fora, o pai recebe uma conclusão errada e bem embasada — pior que
@@ -402,9 +409,9 @@ pede de volta.
 
 ### Autorização e limites
 
-- Avise em uma linha o que vai rodar: "disparando 10 subagentes: 6 ângulos do tema +
-  4 refinamentos".
-- Dispare as 10 tasks e confira o `count` do retorno: se vier menos do que enviou, os
+- Avise em uma linha o que vai rodar: "disparando N subagentes: X ângulos do tema +
+  Y refinamentos" (recomendado: 10).
+- Dispare as tasks e confira o `count` do retorno: se vier menos do que enviou, os
   que faltaram não ficaram em fila — re-dispare os ausentes na hora.
 - Filho truncado no transcript: o `.log` do filho trunca a linha `final` e as mensagens
   `assistant|`. O `summary` do `state.db` é o melhor payload disponível — mas **não é
@@ -462,7 +469,7 @@ alterado.
 
 1. **Decomponha.** Antes de buscar, escreva as sub-perguntas que juntas respondem o
    pedido — uma por slot do ledger. Critério: nenhuma sub-pergunta é respondível pela
-   mesma página que outra. Elas vão alimentar os 10 filhos do passo 3. **Registre no
+   mesma página que outra. Elas vão alimentar os filhos do passo 3. **Registre no
    ledger** (`research_ledger.py init`) — essas sub-perguntas viram os slots, e é o
    ledger que diz quando a pesquisa acabou.
 
@@ -476,10 +483,10 @@ alterado.
    | Dados primários | dataset, estatística, série | portais oficiais, API pública |
    | Contra-evidência | falha, risco, limitação | `<entidade> problema`, `<entidade> review`, `<entidade> issue` |
 
-3. **Delegue a varredura — sempre, com 10 filhos.** Aplique `## Delegação`: dispare as
-   10 tasks com o contrato de retorno e o teto de 8 achados. Distribua os ângulos que o
-   tema tem e use os filhos restantes em refinamento (vocabulário diferente para a
-   pergunta mais fraca), nunca em ângulo inventado.
+3. **Delegue a varredura — sempre.** Aplique `## Delegação`: dispare as tasks
+   (recomendado: 10 filhos) com o contrato de retorno e o teto de 8 achados. Distribua
+   os ângulos que o tema tem e use os filhos restantes em refinamento (vocabulário
+   diferente para a pergunta mais fraca), nunca em ângulo inventado.
 
    O pai **não** faz `web_search`/`web_extract` da varredura principal — recebe os
    extratos e decide. Varredura no pai é exceção declarada (filho falhou, tema
@@ -686,12 +693,12 @@ Todos usam só a biblioteca padrão do Python (3.10+).
 - **Aplicar o teto sem o escape de nuance.** Cortar o 9º achado que corrige o 8º
   transforma o relatório em conclusão errada e bem citada.
 - **Pedir "tudo que achou".** Sem teto de volume, 10 filhos devolvem ~270 achados para
-  ~12 usados. O teto é o que torna 10 viável.
+  ~12 usados. O teto é o que torna o leque grande viável.
 - **Não delegar "porque é rápido".** Toda pesquisa delega — rápido inclusive.
 - **Confiar no `count` sem conferir.** Batch longo pode devolver menos tasks do que foi
   enviado; re-dispare os ausentes.
-- **Tratar a falha de um filho como fim do lote.** Em fan-out de 10, um filho pode
-  falhar; os outros 9 valem e o ângulo que falhou pode ser re-disparado.
+- **Tratar a falha de um filho como fim do lote.** Em fan-out de vários filhos, um
+  pode falhar; os outros valem e o ângulo que falhou pode ser re-disparado.
 - **Ledger de memória.** "Faço o balanço mentalmente" é o mesmo que não fazer.
 - **Nunca digitar uma URL de memória ao fechar slot** e **nunca encurtar a URL do
   ledger no relatório** — o `audit` casa URL normalizada e acusa divergência.
@@ -732,7 +739,7 @@ Todos usam só a biblioteca padrão do Python (3.10+).
 - [ ] Cada entidade passou por uma busca adversária
 - [ ] 403 re-testado com espera antes de classificar como bloqueio
 - [ ] Nível declarado no topo do relatório
-- [ ] 10 subagentes disparados e o `count` do retorno confere
+- [ ] Subagentes disparados (recomendado: 10) e o `count` do retorno confere
 - [ ] Cada filho recebeu teto de 8 (+2 nuance) no contexto
 - [ ] Nenhum filho passou de 10 achados
 - [ ] Nenhum ângulo vazio disparado
